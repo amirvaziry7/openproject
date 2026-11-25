@@ -32,6 +32,7 @@ import { colorModes, ColorsService } from 'core-app/shared/components/colors/col
 import { ApiV3Service } from 'core-app/core/apiv3/api-v3.service';
 import idFromLink from 'core-app/features/hal/helpers/id-from-link';
 import { IPrincipal } from 'core-app/core/state/principals/principal.model';
+import { imagePath } from 'core-app/shared/helpers/images/path-helper';
 import { PrincipalLike } from './principal-types';
 import { hrefFromPrincipal, PrincipalType, typeFromHref } from './principal-helper';
 
@@ -153,19 +154,26 @@ export class PrincipalRendererService {
     type:PrincipalType,
     ariaHidden:boolean,
   ) {
-    const userInitials = this.getInitials(principal.name);
     const colorMode = this.colors.colorMode();
     const text = `${principal.id}${principal.name}`;
     const colorCode = this.colors.toHsl(text);
 
-    const fallback = document.createElement('div');
+    const fallback = type === 'user' || type === 'external_user'
+      ? document.createElement('img')
+      : document.createElement('div');
     fallback.classList.add('op-principal--avatar');
     fallback.classList.add('op-avatar');
     fallback.classList.add(`op-avatar_${options.size}`);
     fallback.classList.add(`op-avatar_${type.replace('_', '-')}`);
     fallback.classList.add('op-avatar--fallback');
     fallback.title = principal.name;
-    fallback.textContent = userInitials;
+    if (fallback instanceof HTMLImageElement) {
+      fallback.src = imagePath('default-user-avatar.png');
+      fallback.alt = ariaHidden ? '' : options.imageAltText ?? principal.name;
+      fallback.draggable = false;
+    } else {
+      fallback.textContent = this.getInitials(principal.name);
+    }
 
     this.setHoverCardAttributes(fallback, hoverCard, principal, type);
 
@@ -179,7 +187,7 @@ export class PrincipalRendererService {
     if (type === 'placeholder_user' && colorMode !== colorModes.lightHighContrast) {
       fallback.style.color = colorCode;
       fallback.style.borderColor = colorCode;
-    } else {
+    } else if (!(fallback instanceof HTMLImageElement)) {
       fallback.style.background = colorCode;
     }
 

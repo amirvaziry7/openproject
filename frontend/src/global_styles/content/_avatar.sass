@@ -28,6 +28,11 @@ $user-avatar-mini-height: 20px
   &--fallback
     max-width: none
 
+    &.op-avatar_user,
+    &.op-avatar_external-user
+      border-radius: 50%
+      object-fit: cover
+
   &_mini
     border-radius: $user-avatar-mini-border-radius
     width: $user-avatar-mini-width
