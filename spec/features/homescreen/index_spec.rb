@@ -48,6 +48,27 @@ RSpec.describe "Homescreen", "index" do
     expect(page).to have_current_path(home_path)
   end
 
+  it "omits home news without removing project news or the other home widgets",
+     with_settings: { available_languages: %w[en fa],
+                      welcome_on_homescreen: true,
+                      welcome_text: "Welcome to the project workspace" } do
+    project.enabled_module_names += ["news"] unless project.module_enabled?("news")
+    news = create(:news, project:, author: admin, title: "Project announcement to preserve")
+    login_as admin
+
+    %w[fa en].each do |language|
+      visit home_path(ui_language: language)
+
+      expect(page).to have_css("section.widget-boxes.-flex")
+      expect(page).to have_text("Welcome to the project workspace")
+      expect(page).to have_no_link(news.title)
+      expect(page).to have_no_css('[data-test-selector="news-widget-empty"]')
+    end
+
+    visit project_news_index_path(project)
+    expect(page).to have_link(news.title)
+  end
+
   context "with a dynamic URL in the welcome text" do
     before do
       Setting.welcome_text = "With [a link to the public project]({{opSetting:base_url}}/projects/public-project)"
