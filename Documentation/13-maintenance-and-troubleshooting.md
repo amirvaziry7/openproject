@@ -21,7 +21,7 @@ docker compose -p openproject exec -T web curl --fail http://localhost:8080/heal
 
 | نشانه | علت‌های قابل بررسی | اقدام مناسب |
 | --- | --- | --- |
-| همهٔ labelها انگلیسی هستند | ترجیح کاربر، Accept-Language، session یا image قدیمی | انتخاب `ui_language=fa`، بررسی `html lang` و image فعال |
+| همهٔ labelها انگلیسی هستند | ترجیح کاربر، session، پیش‌فرض صریح instance یا image قدیمی | انتخاب `ui_language=fa`، بررسی `html lang` و image فعال؛ در کد جدید زبان مرورگر نادیده گرفته می‌شود |
 | dropdown فارسی ندارد | فهرست زبان‌های ذخیره‌شده، قالب قدیمی | بررسی تنظیم زبان instance و version؛ همهٔ localeها را حذف نکنید |
 | بعد از refresh زبان تغییر می‌کند | session/cookie یا مسیر متفاوت | درخواست و cookie همان مرورگر را بررسی کنید؛ رمز کاربر را reset نکنید |
 | صفحه فارسی است اما فونت قبلی دیده می‌شود | asset، CSS override یا lang نادرست | Network فونت و computed style و fingerprint را کنترل کنید |

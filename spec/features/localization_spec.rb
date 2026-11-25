@@ -38,11 +38,11 @@ RSpec.describe "Localization", with_settings: { login_required?: false,
       Capybara.current_session.driver.header("Accept-Language", "de,de-de;q=0.8,en-us;q=0.5,en;q=0.3")
     end
 
-    it "uses the language from HTTP header Accept-Language" do
+    it "uses the configured default instead of the browser language" do
       visit projects_path
 
       expect(page)
-        .to have_text("Projekte")
+        .to have_text("Projects")
     end
   end
 
@@ -61,7 +61,7 @@ RSpec.describe "Localization", with_settings: { login_required?: false,
   context "with Persian as the instance language",
           with_settings: { available_languages: %w[en fa], default_language: "fa" } do
     before do
-      Capybara.current_session.driver.header("Accept-Language", "zz")
+      Capybara.current_session.driver.header("Accept-Language", "en-US,en;q=0.9")
     end
 
     it "renders the project page in Persian with right-to-left direction" do
@@ -116,33 +116,33 @@ RSpec.describe "Localization", with_settings: { login_required?: false,
       expect(user.reload.language).to eq("en")
     end
 
-    it "respects a supported browser language" do
+    it "keeps Persian even when the browser prefers English" do
       Capybara.current_session.driver.header("Accept-Language", "en")
 
       visit projects_path
 
-      expect(page).to have_css('html[lang="en"][dir="ltr"]', visible: :all)
+      expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
     end
 
     it "switches the login language and remembers it on subsequent pages" do
       Capybara.current_session.driver.header("Accept-Language", "en")
       visit signin_path(back_url: projects_path)
 
-      expect(page).to have_select("ui_language", selected: "English")
-      expect(page).to have_no_text("<++#%>")
-      select "فارسی", from: "ui_language"
-      click_button "Apply"
-
-      expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
       expect(page).to have_select("ui_language", selected: "فارسی")
+      expect(page).to have_no_text("<++#%>")
+      select "English", from: "ui_language"
+      find('.op-language-selector input[type="submit"]').click
+
+      expect(page).to have_css('html[lang="en"][dir="ltr"]', visible: :all)
+      expect(page).to have_select("ui_language", selected: "English")
       expect(page).to have_field("back_url", with: projects_path, type: :hidden)
 
       visit projects_path
-      expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
-
-      select "English", from: "ui_language"
-      find('.op-language-selector input[type="submit"]').click
       expect(page).to have_css('html[lang="en"][dir="ltr"]', visible: :all)
+
+      select "فارسی", from: "ui_language"
+      find('.op-language-selector input[type="submit"]').click
+      expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
     end
 
     it "offers only Persian and English in the header",
@@ -156,10 +156,10 @@ RSpec.describe "Localization", with_settings: { login_required?: false,
       Capybara.current_session.driver.header("Accept-Language", "en")
 
       visit signin_path(ui_language: "zz")
-      expect(page).to have_css('html[lang="en"][dir="ltr"]', visible: :all)
+      expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
 
       visit signin_path(ui_language: ["fa"])
-      expect(page).to have_css('html[lang="en"][dir="ltr"]', visible: :all)
+      expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
     end
 
     it "switches an authenticated session without changing the account preference" do

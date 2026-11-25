@@ -53,6 +53,10 @@ RSpec.describe Setting do
   end
 
   describe "OpenProject's default settings" do
+    it "defaults the interface language to Persian" do
+      expect(Settings::Definition[:default_language].default).to eq "fa"
+    end
+
     it "has the institutional application title" do
       expect(described_class.app_title).to eq "سامانه جامع مدیریت پروژه"
     end

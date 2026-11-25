@@ -126,9 +126,12 @@ you already configure `OPENPROJECT_AVAILABLE__LANGUAGES`, append `fa` to that
 YAML array without dropping other entries. A Persian default is considered
 valid even when absent from an older saved available-language list.
 
-Locale selection still follows `SetLocalizationService`: explicit user
-preference, supported browser Accept-Language, then instance default. Consequently
-an English browser or a user with an English preference can still see English.
+Locale selection follows `SetLocalizationService`: explicit user preference,
+then instance default. As of the 2026-11-25 source change, browser
+Accept-Language is ignored and the source default is Persian. A saved English
+account preference still works; an English browser alone no longer selects
+English. Existing explicit environment/database defaults still take precedence
+over the source default. This source change has not yet been deployed.
 The header language selector overrides these defaults for the current browser
 session, including before login. It reloads the page when the selection changes;
 the Apply button also works without JavaScript. The header dropdown offers only

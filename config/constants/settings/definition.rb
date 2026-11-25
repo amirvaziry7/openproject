@@ -380,7 +380,7 @@ module Settings
         default: false
       },
       default_language: {
-        default: "en",
+        default: "fa",
         allowed: -> { Redmine::I18n.all_languages }
       },
       default_projects_modules: {
