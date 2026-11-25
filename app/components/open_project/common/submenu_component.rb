@@ -33,7 +33,10 @@ module OpenProject
     class SubmenuComponent < ApplicationComponent
       def initialize(sidebar_menu_items: nil, searchable: false, create_btn_options: nil)
         super()
-        @sidebar_menu_items = sidebar_menu_items
+        @sidebar_menu_items = Array(sidebar_menu_items).filter_map do |group|
+          children = group.children.reject(&:show_enterprise_icon)
+          group.with(children:) if children.any?
+        end
         @searchable = searchable
         @create_btn_options = create_btn_options
       end

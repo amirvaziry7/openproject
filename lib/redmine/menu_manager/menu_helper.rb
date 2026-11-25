@@ -252,8 +252,9 @@ module Redmine::MenuManager::MenuHelper
       raise Redmine::MenuManager::MenuError, ":child_menus must be an array of MenuItems"
     end
 
-    safe_join(unattached_children.map do |child|
-      content_tag(:li, render_unattached_menu_item(child, project))
+    safe_join(unattached_children.filter_map do |child|
+      link = render_unattached_menu_item(child, project)
+      content_tag(:li, link) if link.present?
     end)
   end
 
@@ -262,6 +263,8 @@ module Redmine::MenuManager::MenuHelper
       raise Redmine::MenuManager::MenuError,
             ":child_menus must be an array of MenuItems"
     end
+
+    return if menu_item.enterprise_feature_missing?
 
     if User.current.allowed_in_project?(menu_item.url(project), project)
       link_to(menu_item.caption,
@@ -307,7 +310,7 @@ module Redmine::MenuManager::MenuHelper
   def allowed_node_url(node, project)
     user = User.current
     if !(node_action_allowed? node, project, user) && node.allow_deeplink?
-      allowed_child = node.children.find { |child| node_action_allowed? child, project, user }
+      allowed_child = node.children.find { |child| allowed_node?(child, user, project) }
       if allowed_child
         node_url allowed_child, project
       end
@@ -346,6 +349,8 @@ module Redmine::MenuManager::MenuHelper
   # * Checking the conditions of the item
   # * Checking the url target (project only)
   def allowed_node?(node, user, project)
+    return false if node.enterprise_feature_missing?
+
     if node.condition && !node.condition.call(project)
       # Condition that doesn't pass
       return false
@@ -370,7 +375,7 @@ module Redmine::MenuManager::MenuHelper
       true
     elsif node.allow_deeplink?
       node.children.any? do |child|
-        node_action_allowed?(child, project, user)
+        allowed_node?(child, user, project)
       end
     else
       false

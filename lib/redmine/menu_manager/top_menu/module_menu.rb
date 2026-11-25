@@ -103,23 +103,21 @@ module Redmine::MenuManager::TopMenu::ModuleMenu
 
   def module_top_menu_item_groups
     items = more_top_menu_items
-    item_groups = []
+    return [] if items.empty?
 
     # add untitled group, if no heading is present
-    unless items.first.heading?
-      item_groups = [default_module_menu_group]
-    end
+    item_groups = items.first.heading? ? [] : [default_module_menu_group]
 
     # create item groups
-    items.reduce(item_groups) do |groups, item|
+    items.each do |item|
       if item.heading?
-        groups << { title: item.caption, items: [] }
+        item_groups << { title: item.caption, items: [] }
       else
-        groups.last[:items] << item
+        item_groups.last[:items] << item
       end
-
-      groups
     end
+
+    item_groups.reject { |group| group[:items].empty? }
   end
 
   def default_module_menu_group

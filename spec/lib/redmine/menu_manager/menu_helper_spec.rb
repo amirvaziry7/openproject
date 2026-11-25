@@ -64,6 +64,92 @@ RSpec.describe Redmine::MenuManager::MenuHelper, type: :helper do
 
   current_user { build_stubbed(:user) }
 
+  describe "enterprise navigation visibility" do
+    let(:feature_enabled) { false }
+    let(:allowed_urls) { ["/test", "/premium"] }
+    let(:paid_item) do
+      Redmine::MenuManager::MenuItem.new(:resource_planning, "/premium", enterprise_feature: :resource_management)
+    end
+    let(:free_item) { Redmine::MenuManager::MenuItem.new(:basic_navigation, "/test", {}) }
+
+    before do
+      allow(EnterpriseToken).to receive(:allows_to?).and_call_original
+      allow(EnterpriseToken).to receive(:allows_to?).with(:resource_management).and_return(feature_enabled)
+    end
+
+    shared_examples "navigation based on feature availability" do
+      it "omits unavailable Enterprise links while retaining ordinary links" do
+        expect(render_menu_node(paid_item, project)).to be_empty
+        expect(Capybara.string(render_menu_node(free_item, project))).to have_link("Basic navigation")
+      end
+
+      context "when the Enterprise feature is licensed" do
+        let(:feature_enabled) { true }
+
+        it "retains the available Enterprise link" do
+          expect(Capybara.string(render_menu_node(paid_item, project))).to have_link("Resource planning")
+        end
+      end
+    end
+
+    context "without a project" do
+      let(:project) { nil }
+
+      it_behaves_like "navigation based on feature availability"
+    end
+
+    context "within a project" do
+      let(:project) { build_stubbed(:project) }
+      let(:allowed_projects) { [project] }
+
+      it_behaves_like "navigation based on feature availability"
+
+      it "does not choose an unavailable Enterprise child as a parent deeplink" do
+        parent = Redmine::MenuManager::MenuItem.new(:settings, "/not_allowed", allow_deeplink: true)
+        parent << paid_item
+        parent << free_item
+
+        expect(helper.send(:allowed_node_url, parent, project)).to eq("/test")
+        expect(Capybara.string(render_menu_node(parent, project))).to have_no_link("Resource planning")
+      end
+
+      it "hides a deeplink parent whose only child requires an unavailable feature" do
+        parent = Redmine::MenuManager::MenuItem.new(:settings, "/not_allowed", allow_deeplink: true)
+        parent << paid_item
+
+        expect(render_menu_node(parent, project)).to be_empty
+      end
+
+      it "omits unavailable dynamically generated child links" do
+        parent = Redmine::MenuManager::MenuItem.new(:settings, "/test", children: ->(_) { [paid_item, free_item] })
+        html = Capybara.string(helper.send(:render_unattached_children_menu, parent, project))
+
+        expect(html).to have_link("Basic navigation")
+        expect(html).to have_no_link("Resource planning")
+        expect(html).to have_css("li", count: 1)
+      end
+    end
+  end
+
+  describe "module menu groups" do
+    it "does not render a launcher for an empty module menu" do
+      allow(helper).to receive(:more_top_menu_items).and_return([])
+
+      expect(helper.render_module_top_menu_node).to be_nil
+    end
+
+    it "omits headings with no remaining items" do
+      empty_heading = Redmine::MenuManager::MenuItem.new(:empty_group, nil, is_heading: true)
+      heading = Redmine::MenuManager::MenuItem.new(:available_group, nil, is_heading: true)
+      item = Redmine::MenuManager::MenuItem.new(:basic_navigation, "/test", {})
+      allow(helper).to receive(:more_top_menu_items).and_return([empty_heading, heading, item])
+
+      groups = helper.send(:module_top_menu_item_groups)
+
+      expect(groups).to eq([{ title: "Available group", items: [item] }])
+    end
+  end
+
   describe "#render_menu" do
     let(:project) { build_stubbed(:project) }
     let(:allowed_projects) { [project] }
