@@ -37,7 +37,7 @@ module EnterpriseTrials
     end
 
     def render?
-      User.current.admin? && !EnterpriseToken.active?
+      !EnterpriseToken.hide_banners? && User.current.admin? && !EnterpriseToken.active?
     end
 
     def call

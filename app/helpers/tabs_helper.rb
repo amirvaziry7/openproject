@@ -31,6 +31,7 @@
 module TabsHelper
   # Renders tabs and their content
   def render_tabs(tabs, form = nil)
+    tabs = available_tabs(tabs)
     if tabs.any?
       selected = selected_tab(tabs)
       render partial: "common/tabs", locals: { f: form, tabs:, selected_tab: selected }, formats: [:html]
@@ -40,6 +41,7 @@ module TabsHelper
   end
 
   def render_tab_header_nav(header, tabs, test_selector: nil)
+    tabs = available_tabs(tabs)
     return if tabs.blank?
 
     header.with_tab_nav(label: nil, test_selector:) do |tab_nav|
@@ -72,7 +74,7 @@ module TabsHelper
   end
 
   def tabs_for_key(key, params = {})
-    ::OpenProject::Ui::ExtensibleTabs.enabled_tabs(key, params.reverse_merge(current_user:)).map do |tab|
+    available_tabs(::OpenProject::Ui::ExtensibleTabs.enabled_tabs(key, params.reverse_merge(current_user:))).map do |tab|
       path = tab[:path].respond_to?(:call) ? instance_exec(params, &tab[:path]) : tab[:path]
       tab.dup.merge(path:)
     end
@@ -89,5 +91,11 @@ module TabsHelper
     # /module_a/items & /module_a/items/:id
 
     tab[:path].starts_with?(path) || path.starts_with?(tab[:path])
+  end
+
+  private
+
+  def available_tabs(tabs)
+    tabs.reject { |tab| tab[:enterprise_feature] && !EnterpriseToken.allows_to?(tab[:enterprise_feature]) }
   end
 end

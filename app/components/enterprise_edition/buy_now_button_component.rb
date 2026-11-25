@@ -33,6 +33,10 @@ module EnterpriseEdition
     include ApplicationHelper
     include OpPrimer::ComponentHelpers
 
+    def render?
+      !EnterpriseToken.hide_banners?
+    end
+
     def call
       render(Primer::Beta::Button.new(
                classes: "upsell-colored-background hidden-for-mobile",

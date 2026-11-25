@@ -760,7 +760,7 @@ Redmine::MenuManager.map :admin_menu do |menu|
             { controller: "/enterprise_tokens", action: :index },
             caption: :label_enterprise_edition,
             icon: "op-enterprise-addons",
-            if: proc { User.current.admin? && OpenProject::Configuration.ee_manager_visible? }
+            if: proc { User.current.admin? && OpenProject::Configuration.ee_manager_visible? && !EnterpriseToken.hide_banners? }
 
   menu.push :import,
             { controller: "/admin/import/jira/instances", action: :index },

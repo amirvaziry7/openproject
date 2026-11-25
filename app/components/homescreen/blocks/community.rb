@@ -44,7 +44,7 @@ module Homescreen
           { path: :user_guides },
           { path: :shortcuts },
           { path: :forums },
-          { path: EnterpriseToken.active? ? :enterprise_support : :enterprise_support_as_community },
+          enterprise_support_link,
           { path: :website,
             label: I18n.t("label_openproject_website"),
             url_params: { utm_source: "unknown", utm_medium: "op-instance", utm_campaign: "website-home-screen" } },
@@ -60,11 +60,17 @@ module Homescreen
           { path: :roadmap },
           { path: :crowdin },
           { path: :api_docs }
-        ]
+        ].compact
       end
 
       def link_href(link)
         OpenProject::Static::Links.url_for(link[:path], url_params: link[:url_params] || {})
+      end
+
+      def enterprise_support_link
+        return if EnterpriseToken.hide_banners?
+
+        { path: EnterpriseToken.active? ? :enterprise_support : :enterprise_support_as_community }
       end
 
       def link_label(link)

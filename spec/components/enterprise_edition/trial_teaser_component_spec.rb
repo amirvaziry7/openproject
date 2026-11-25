@@ -30,7 +30,7 @@
 
 require "rails_helper"
 
-RSpec.describe EnterpriseEdition::TrialTeaserComponent, type: :component do
+RSpec.describe EnterpriseEdition::TrialTeaserComponent, type: :component, with_config: { ee_hide_banners: false } do
   let(:mock_token) do
     instance_double(
       EnterpriseToken,

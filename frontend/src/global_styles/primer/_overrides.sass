@@ -156,6 +156,35 @@ ul.SegmentedControl,
   .ActionListItem-label[class^="__hl_"], .ActionListItem-label[class*=" __hl_"]
     color: var(--control-fgColor-disabled) !important
 
+html[lang="fa"][dir="rtl"]
+  .TreeViewRootUlStyles .TreeViewItemContent,
+  .TreeViewRootUlStyles .TreeViewItemCheckbox
+    text-align: start
+
+  .ActionListContent
+    text-align: start
+
+    > :not(:last-child)
+      margin-right: 0
+      margin-inline-end: var(--control-medium-gap)
+
+  .ActionListHeader
+    margin-left: 0
+    margin-inline-start: var(--base-size-8)
+
+  .ActionListContent[aria-expanded] + .ActionList--subGroup .ActionListContent
+    padding-left: var(--control-medium-paddingInline-condensed)
+    padding-inline-start: var(--base-size-24)
+
+  .ActionListContent--visual16[aria-expanded] + .ActionList--subGroup .ActionListContent
+    padding-inline-start: var(--base-size-32)
+
+  .ActionListContent--visual20[aria-expanded] + .ActionList--subGroup .ActionListContent
+    padding-inline-start: var(--base-size-36)
+
+  .ActionListContent--visual24[aria-expanded] + .ActionList--subGroup .ActionListContent
+    padding-inline-start: var(--base-size-40)
+
 // Apply the mobile styles as soon as the banner itself is small
 // Styles are copied from the PVC repo
 .op-primer-flash

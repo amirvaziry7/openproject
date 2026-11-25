@@ -83,6 +83,7 @@ module Settings
 
         tabs << {
           name: "internal_comments",
+          enterprise_feature: :internal_comments,
           path: project_settings_work_packages_internal_comments_path,
           label: internal_comments_title,
           # The nav label may carry an upsell icon; the browser title needs plain text.

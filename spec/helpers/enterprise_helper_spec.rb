@@ -31,6 +31,27 @@
 require "spec_helper"
 
 RSpec.describe EnterpriseHelper do
+  describe "hidden promotion guards", with_config: { ee_hide_banners: true } do
+    it "does not expose unavailable feature content" do
+      content = helper.capture do
+        helper.with_enterprise_banner_guard(:baseline_comparison) { helper.concat("Available content") }
+      end
+
+      expect(content.to_s).to be_empty
+      expect(EnterpriseToken.allows_to?(:baseline_comparison)).to be(false)
+    end
+
+    context "with a licensed feature", with_ee: :baseline_comparison do
+      it "continues to render the feature content" do
+        content = helper.capture do
+          helper.with_enterprise_banner_guard(:baseline_comparison) { helper.concat("Available content") }
+        end
+
+        expect(content).to eq("Available content")
+      end
+    end
+  end
+
   describe "#enterprise_token_plan_name" do
     let(:token) { instance_double(EnterpriseToken, plan: :legacy_enterprise, version: "4.0.0") }
 

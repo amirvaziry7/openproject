@@ -83,10 +83,12 @@ module Projects
     end
 
     def allowed_new_workspace_types
-      @allowed_new_workspace_types ||= [].tap do |types|
+      @allowed_new_workspace_types ||= begin
+        types = []
         types << "portfolio" if @current_user.allowed_globally?(:add_portfolios)
         types << "program" if @current_user.allowed_globally?(:add_programs)
         types << "project" if @current_user.allowed_globally?(:add_project)
+        types.select { |type| workspace_type_enterprise_feature_allowed?(type) }
       end
     end
 

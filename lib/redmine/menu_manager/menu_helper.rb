@@ -184,7 +184,7 @@ module Redmine::MenuManager::MenuHelper
     if item.icon(project).present?
       link_text << render(Primer::Beta::Octicon.new(
                             icon: item.icon,
-                            mr: shown_in_main_menu ? 3 : 0,
+                            classes: shown_in_main_menu ? "op-menu--item-icon" : nil,
                             size: shown_in_main_menu ? :small : :medium
                           ))
     end

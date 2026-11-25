@@ -63,5 +63,19 @@ RSpec.describe TabsHelper do
       expect(response).to have_http_status :ok
       expect(tabs).to eq([expected_tab])
     end
+
+    context "with a locked Enterprise tab" do
+      let(:given_tab) { super().merge(enterprise_feature: :internal_comments) }
+
+      it "omits the tab without a license" do
+        expect(tabs_for_key(:user, user:)).to be_empty
+      end
+
+      context "with a license", with_ee: :internal_comments do
+        it "keeps the available tab" do
+          expect(tabs_for_key(:user, user:).pluck(:name)).to eq(["avatar"])
+        end
+      end
+    end
   end
 end

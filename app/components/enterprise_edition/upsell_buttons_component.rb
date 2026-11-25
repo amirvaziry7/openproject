@@ -49,6 +49,10 @@ module EnterpriseEdition
       @show_buy_now = show_buy_now
     end
 
+    def render?
+      !EnterpriseToken.hide_banners?
+    end
+
     def call
       flex_layout(**@system_arguments) do |flex|
         buttons.each do |button|
