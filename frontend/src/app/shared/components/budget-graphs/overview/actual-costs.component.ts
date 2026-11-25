@@ -72,7 +72,7 @@ export class ActualCostsComponent {
   }
 
   readonly chartData = input.required<string>();
-  readonly currency = input<string>('€');
+  readonly currency = input<string>('ریال');
 
   readonly barChartData = computed<ChartData<'bar'>>(() => JSON.parse(this.chartData()) as ChartData<'bar'>);
   readonly hasChartData = computed(() => this.barChartData().datasets.length > 0);

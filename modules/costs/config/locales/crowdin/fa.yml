@@ -283,10 +283,12 @@ fa:
   setting_allow_tracking_start_and_end_times: اجازه زمان‌های شروع و پایان
   setting_allow_tracking_start_and_end_times_caption: هنگام ثبت زمان، امکان واردکردن زمان شروع و پایان را فراهم می‌کند.
   setting_costs_currency: واحد پول
-  setting_costs_currency_caption: این واحد پول است. می‌تواند یک کد سه‌حرفی ISO مانند EUR، USD یا JPY یا نمادی مانند €، $ یا ¥ باشد.
+  setting_costs_currency_caption: واحد پول همهٔ مبالغ مالی ریال ایران است.
+  setting_costs_currency_rial: ریال ایران
+  error_costs_currency_rial_only: واحد پول باید ریال ایران باشد.
   setting_costs_currency_format: قالب واحد پول
-  setting_costs_currency_format_prefix: قبل از عدد (مثلاً EUR 100)
-  setting_costs_currency_format_suffix: بعد از عدد (مثلاً 100 EUR)
+  setting_costs_currency_format_prefix: قبل از عدد (مثلاً ریال ۱۰۰)
+  setting_costs_currency_format_suffix: بعد از عدد (مثلاً ۱۰۰ ریال)
   setting_enforce_tracking_start_and_end_times: درخواست زمان های شروع و پایان
   setting_enforce_tracking_start_and_end_times_caption: هنگام ثبت زمان، واردکردن زمان شروع و پایان را اجباری می‌کند.
   setting_enforce_without_allow: الزام زمان شروع و پایان بدون اجازه‌دادن به آن‌ها ممکن نیست

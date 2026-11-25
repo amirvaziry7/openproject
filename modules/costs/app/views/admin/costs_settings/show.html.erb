@@ -40,9 +40,10 @@ See COPYRIGHT and LICENSE files for more details.
           subhead.with_description { I18n.t(:description_costs_settings) }
         end
       end
-      form.text_field(
+      form.select_list(
         name: :costs_currency,
-        input_width: :xsmall,
+        values: [[I18n.t(:setting_costs_currency_rial), "ریال"]],
+        input_width: :small,
         caption: I18n.t(:setting_costs_currency_caption)
       )
       form.select_list(

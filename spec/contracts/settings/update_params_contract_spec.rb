@@ -66,6 +66,22 @@ RSpec.describe Settings::UpdateParamsContract do
     end
   end
 
+  describe "costs_currency validation" do
+    context "with Iranian rial" do
+      let(:params) { { costs_currency: "ریال" } }
+
+      it_behaves_like "contract is valid"
+    end
+
+    ["EUR", "USD", "€", "تومان", ""].each do |invalid_currency|
+      context "with currency #{invalid_currency.inspect}" do
+        let(:params) { { costs_currency: invalid_currency } }
+
+        it_behaves_like "contract is invalid", base: :invalid
+      end
+    end
+  end
+
   describe "password_login validation" do
     context "when password login remains available to everyone" do
       let(:params) { { password_login: Users::PasswordLogin::ALL } }

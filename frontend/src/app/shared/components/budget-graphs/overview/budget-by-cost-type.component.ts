@@ -71,7 +71,7 @@ export class BudgetByCostTypeComponent {
   }
 
   readonly chartData = input.required<string>();
-  readonly currency = input<string>('€');
+  readonly currency = input<string>('ریال');
 
   readonly pieChartData = computed<ChartData<'pie'>>(() => JSON.parse(this.chartData()) as ChartData<'pie'>);
   readonly hasChartData = computed(() => this.pieChartData().datasets[0].data.length > 0);

@@ -34,8 +34,17 @@ module Settings
 
     validate :journal_aggregation_time_minutes_is_within_bounds
     validate :restricted_password_login_requires_sso_provider
+    validate :costs_currency_is_allowed
 
     protected
+
+    def costs_currency_is_allowed
+      value = params[:costs_currency]
+      return if value.nil?
+      return if Settings::Definition[:costs_currency].valid_for?(value)
+
+      errors.add :base, :invalid, message: I18n.t(:error_costs_currency_rial_only)
+    end
 
     def journal_aggregation_time_minutes_is_within_bounds
       value = params[:journal_aggregation_time_minutes]
