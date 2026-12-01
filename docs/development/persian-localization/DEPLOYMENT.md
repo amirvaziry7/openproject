@@ -1,5 +1,36 @@
 # Persian image build, staging and production rollout
 
+## Current patch: Persian login and welcome (2026-12-01)
+
+Production is running `ghcr.io/amirvaziry7/openproject:18.0.0-fa.20-language-login`,
+ID `sha256:40f179838100e7593804a54dff5e86120aa7b3344ab8768ee221c6c2149c71b51`.
+It layers three Ruby/ERB files on verified production `.19` without frontend
+changes, schema migrations, seed reruns or updates to user language columns.
+
+Persian remains the web default after login for legacy English accounts. A
+manual header choice persists in the session and a signed HTTP-only cookie
+across login/logout. Stock legacy welcome content is localized at render time;
+custom administrator content and stored welcome settings are preserved.
+
+Fresh backups, previous `.19` image/configuration and recovery evidence are in
+`/opt/apps/openproject/rollout-fa-20261201-hntkjyxb`. Database and asset restores
+were tested separately; 230 tables and five files matched. Before reopening,
+all 230 production tables remained unchanged. DB/cache and ten unrelated
+containers retained their IDs, images, start times and mounts. The application
+was unavailable from 10:47:48 to 10:50:34 UTC (14:17:48–14:20:34 Tehran).
+
+Validation: 40 focused Rails examples passed; real local Chrome credential login
+and language switching passed at desktop/mobile sizes; credential HTTP login
+also passed against a restored production database. Live production public
+login checks passed for Persian/English at both sizes, including secure language
+cookie attributes and static assets. Existing production user credentials were
+not used or reset. Full application/frontend test suites were not rerun.
+
+For exact build and rollback commands see
+[image build](../../../Documentation/08-docker-image-build.md) and
+[backup/rollback](../../../Documentation/12-backup-and-rollback.md). No registry
+or Git push was performed. Earlier `.19` and `.18` releases below are historical.
+
 ## Production update executed on 2026-12-01
 
 Production at `/opt/apps/openproject`, Compose project `openproject`, now uses

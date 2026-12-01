@@ -105,14 +105,14 @@ RSpec.describe "Localization", with_settings: { login_required?: false,
       end
     end
 
-    it "preserves an explicit English user preference" do
+    it "defaults to Persian for an existing account with English saved in its profile" do
       user = create(:user, language: "en")
       login_as(user)
 
       visit projects_path
 
-      expect(page).to have_text("Projects")
-      expect(page).to have_css('html[lang="en"][dir="ltr"]', visible: :all)
+      expect(page).to have_text("پروژه‌ها")
+      expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
       expect(user.reload.language).to eq("en")
     end
 
@@ -122,6 +122,41 @@ RSpec.describe "Localization", with_settings: { login_required?: false,
       visit projects_path
 
       expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
+    end
+
+    context "when signing in with credentials" do
+      let(:password) { "Localization-test-2026!" }
+      let!(:user) do
+        create(:user, language: "en", password:, password_confirmation: password,
+                      first_login: false, force_password_change: false)
+      end
+
+      it "keeps Persian after login for a legacy English account" do
+        login_with(user.login, password)
+
+        expect(page).to have_current_path(home_path)
+        expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
+        visit projects_path
+        expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
+        expect(user.reload.language).to eq("en")
+      end
+
+      it "retains a manual English selection across login and logout" do
+        visit signin_path(ui_language: "en")
+        login_with(user.login, password, visit_signin_path: false)
+
+        expect(page).to have_current_path(home_path)
+        expect(page).to have_css('html[lang="en"][dir="ltr"]', visible: :all)
+        logout
+        visit signin_path
+        expect(page).to have_css('html[lang="en"][dir="ltr"]', visible: :all)
+
+        visit signin_path(ui_language: "fa")
+        login_with(user.login, password, visit_signin_path: false)
+        expect(page).to have_current_path(home_path)
+        expect(page).to have_css('html[lang="fa"][dir="rtl"]', visible: :all)
+        expect(user.reload.language).to eq("en")
+      end
     end
 
     it "switches the login language and remembers it on subsequent pages" do

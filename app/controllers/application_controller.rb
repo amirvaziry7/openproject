@@ -245,9 +245,18 @@ class ApplicationController < ActionController::Base
   end
 
   def selected_interface_language
+    persist_interface_language
+
+    [session[:ui_language], cookies.signed[:ui_language], "fa", Setting.default_language]
+      .find { |candidate| valid_languages.include?(candidate) }
+  end
+
+  def persist_interface_language
     language = params[:ui_language] if request.get?
-    session[:ui_language] = language if valid_languages.include?(language)
-    session[:ui_language] if valid_languages.include?(session[:ui_language])
+    return unless valid_languages.include?(language)
+
+    session[:ui_language] = language
+    cookies.permanent.signed[:ui_language] = { value: language, httponly: true, same_site: :lax, secure: request.ssl? }
   end
 
   def deny_access(not_found: false)

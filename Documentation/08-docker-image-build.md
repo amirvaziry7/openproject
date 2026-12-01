@@ -1,5 +1,45 @@
 # ۰۸ ـ ساخت و انتقال ایمیج Docker
 
+## Persian login/welcome patch image `.20` (2026-12-01)
+
+This patch changes three Ruby/ERB runtime files and reuses the already compiled
+frontend from the verified production `.19` image. It has no new migrations or
+Node dependencies. The release tag is local to the production Docker engine;
+no registry push was performed:
+
+```text
+ghcr.io/amirvaziry7/openproject:18.0.0-fa.20-language-login
+sha256:40f179838100e7593804a54dff5e86120aa7b3344ab8768ee221c6c2149c71b51
+```
+
+The reproducible build context is retained in the private rollout directory as
+`candidate-context.tar` and `candidate-context/`; its manifest contains SHA256
+for each patched source file and the archive. The base is exactly production
+`.19`, ID `sha256:b9798de9389aac564222469188c118b8b52a407132e6f7d7493fb04396b84a99`.
+The manifest records that this is a working tree patch on top of Git HEAD,
+without claiming uncommitted changes belong to that commit.
+
+```sh
+cd /opt/apps/openproject/rollout-fa-20261201-hntkjyxb
+docker build --pull=false --network=none \
+  -t ghcr.io/amirvaziry7/openproject:18.0.0-fa.20-language-login \
+  candidate-context
+```
+
+Dockerfile in that context:
+
+```dockerfile
+FROM ghcr.io/amirvaziry7/openproject:18.0.0-fa.19-ec4911ab732
+ADD --chown=app:app runtime-source.tar.gz /app/
+LABEL org.opencontainers.image.description="Persian login preference and localized seeded welcome"
+```
+
+The archive contains only `app/controllers/application_controller.rb`,
+`app/components/homescreen/blocks/welcome.rb` and its `welcome.html.erb` template,
+with normalized LF source and app ownership. Source checksums were verified
+inside the resulting image before its isolated database probe.
+
+
 [فهرست مستندات](README.md)
 
 ## ساخت release جدید برای سرور — ۲۰۲۶-۱۲-۰۱

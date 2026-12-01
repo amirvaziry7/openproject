@@ -35,7 +35,39 @@ module Homescreen
       include HomescreenHelper
 
       def title
-        Setting.welcome_title.presence || organization_name
+        if default_titles.include?(Setting.welcome_title)
+          localized_welcome.lookup("title")
+        else
+          Setting.welcome_title.presence || organization_name
+        end
+      end
+
+      def text
+        if default_texts.include?(Setting.welcome_text.to_s.strip)
+          localized_welcome.lookup("text")
+        else
+          Setting.welcome_text
+        end
+      end
+
+      private
+
+      def seeded_welcome(locale)
+        @seeded_welcome ||= {}
+        @seeded_welcome[locale] ||= Source::SeedDataLoader.new(locale:, only: "welcome").seed_data.lookup("welcome")
+      end
+
+      def localized_welcome
+        seeded_welcome(I18n.locale)
+      end
+
+      def default_titles
+        %i[en fa].map { |locale| seeded_welcome(locale).lookup("title") } + ["Welcome to OpenProject!"]
+      end
+
+      def default_texts
+        texts = %i[en fa].map { |locale| seeded_welcome(locale).lookup("text").strip }
+        texts + [texts.first.gsub(OpenProject::Info.app_name, "OpenProject")]
       end
     end
   end

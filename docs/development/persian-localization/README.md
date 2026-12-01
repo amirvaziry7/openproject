@@ -9,6 +9,29 @@ and tested. See the [current build/deployment/rollback runbook](DEPLOYMENT.md)
 and [executed validation results](VALIDATION.md) for exact commands, image
 identity, test scope and outstanding production compatibility inputs.
 
+## Persian login and welcome correction (2026-12-01)
+
+The web interface now defaults to Persian even for legacy accounts whose stored
+profile language is English. A valid manual header choice is stored in the
+session and a permanent signed, HTTP-only, SameSite=Lax cookie (Secure over HTTPS),
+so login/logout session rotation retains that choice. With no valid manual
+choice, enabled Persian takes precedence; the configured instance default is the
+fallback if Persian is disabled. Browser Accept-Language does not select English.
+Account language values and authentication logic are unchanged.
+
+The home welcome component recognizes the complete stock Persian/English seed
+text, including the legacy OpenProject-branded English version, and renders the
+corresponding seed translation for the interface locale. Custom administrator
+text/title remain custom. Stored welcome settings are not rewritten and seeders
+are not rerun. The previously removed home news widget remains removed.
+
+Focused validation: 40 Rails examples passed, including credential login,
+logout/login preference retention, legacy English profiles, translated stock
+welcome and preservation of customized text. Real Chrome checks passed at 1440
+and 390 pixels in an isolated local deployment. Changed component/spec Ruby and
+ERB lint passed; full ApplicationController lint retains six existing offenses,
+confirmed identical against HEAD, with no new offenses.
+
 ## Architecture and maintenance
 
 | Resource | Location | Purpose |
