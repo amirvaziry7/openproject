@@ -1,6 +1,51 @@
-# ۱۲ ـ پشتیبان، صحت داده و بازگشت به 17.6
+# ۱۲ ـ پشتیبان، صحت داده و بازگشت نسخه
 
 [فهرست مستندات](README.md)
+
+## پشتیبان و بازگشت به release قبلی ۱۸ — ۲۰۲۶-۱۲-۰۱
+
+پشتیبان تازهٔ این عملیات در `/opt/apps/openproject/rollout-fa-20261201-f6vcszpc`، با دسترسی خصوصی، قرار دارد. پشتیبان اولیه در حالت آنلاین و پشتیبان نهایی پس از توقف writerهای OpenProject گرفته شد. موارد اصلی:
+
+| فایل یا مقصد | نتیجهٔ کنترل |
+| --- | --- |
+| `openproject.cold.dump` | dump معتبر و restore واقعی؛ ۲۳۰ جدول با count و hash برابر |
+| `assets.cold.tar.gz` | استخراج واقعی و SHA256 برابر هر ۵ فایل |
+| `postgres-globals.sql` | اطلاعات roleها؛ خصوصی و حاوی دادهٔ حساس |
+| `backup.cold.sha256` | checksum dump، پیوست و globals |
+| `config-files.json` و `config-*` | مسیرها و کپی فایل‌های Compose و محیطی قبل از تغییر؛ خصوصی |
+| `previous-app-image.tar` و `previous-image.json` | image قبلی `.18` و checksum archive؛ image قبلی در Docker هم حفظ شده |
+| `cold-recovery/assets` | پیوست‌های بازیابی‌شدهٔ نهایی |
+| `openproject_recovery18_20261201_f6vcszpc` | دیتابیس مستقل بازیابی‌شدهٔ نهایی |
+| `final-report.json` | نتیجهٔ استقرار و کنترل عدم تغییر سرویس‌های دیگر |
+
+dump و پیوست cold به سیستم محلی نیز کپی شدند و SHA256 با سرور یکسان بود. بازگردانی واقعی Production انجام نشد. نسخهٔ آمادهٔ recovery و checksum جای سیاست نگهداری و پشتیبان‌گیری منظم آینده را نمی‌گیرد.
+
+این تغییر **۱۸ به ۱۸ و بدون migration** بود. برای بازگرداندن فقط برنامه به `.18`، دیتابیس و پیوست‌ها را از snapshot قدیمی روی اطلاعات فعلی restore نکنید؛ پس از بازشدن دسترسی ممکن است دادهٔ تازه ثبت شده باشد. image قبلی همین schema را می‌خواند و واحد ریالِ ذخیره‌شده را نیز پشتیبانی می‌کند. دستورهای زیر عملیاتی‌اند و در این عملیات اجرا نشدند؛ قبل از اجرای بازگشت، یک پشتیبان تازه از داده‌های همان لحظه تهیه کنید:
+
+```sh
+set -euo pipefail
+cd /opt/apps/openproject
+umask 077
+ROLLBACK_DIR=/opt/apps/openproject/rollout-fa-20261201-f6vcszpc
+STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+docker compose -p openproject stop proxy hocuspocus web worker cron
+docker exec -u postgres openproject-db-1 pg_dump -d openproject -Fc --no-owner --no-acl > "$ROLLBACK_DIR/before-rollback-$STAMP.dump"
+tar --acls --xattrs --numeric-owner -czf "$ROLLBACK_DIR/assets-before-rollback-$STAMP.tar.gz" -C /var/openproject assets
+cp -- docker-compose.override.yml "$ROLLBACK_DIR/override-before-rollback-$STAMP.yml"
+python3 - "$ROLLBACK_DIR/config-files.json" <<'PY'
+import json,pathlib,shutil,sys
+target=pathlib.Path('/opt/apps/openproject/docker-compose.override.yml')
+records=json.loads(pathlib.Path(sys.argv[1]).read_text())
+saved=next(row for row in records if row['source']==str(target))
+shutil.copy2(saved['backup'],target)
+PY
+docker compose -p openproject config --quiet
+docker compose -p openproject up -d --wait --wait-timeout 180 --no-deps --pull never web worker cron
+docker compose -p openproject exec -T web curl --fail http://localhost:8080/health_checks/default
+docker compose -p openproject start hocuspocus proxy
+```
+
+اگر تهیهٔ پشتیبان تازه یا readiness شکست خورد، پیش از ادامه علت را بررسی کنید. دستورها هیچ volume را حذف، دیتابیس موجود را drop یا اطلاعات جدید را با پشتیبان قدیمی جایگزین نمی‌کنند. بازگشت به **۱۷٫۶** که در ادامهٔ این فصل تاریخی آمده، موضوع متفاوت و نیازمند recovery همان schema قدیمی است.
 
 ## هدف و محدودیت بنیادی
 

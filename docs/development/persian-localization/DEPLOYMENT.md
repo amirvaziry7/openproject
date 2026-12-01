@@ -1,6 +1,45 @@
 # Persian image build, staging and production rollout
 
-The versioned candidate is
+## Production update executed on 2026-12-01
+
+Production at `/opt/apps/openproject`, Compose project `openproject`, now uses
+`ghcr.io/amirvaziry7/openproject:18.0.0-fa.19-ec4911ab732`, image ID
+`sha256:b9798de9389aac564222469188c118b8b52a407132e6f7d7493fb04396b84a99`.
+The release was built on the server from the existing verified `.18` runtime,
+52 changed runtime files verified against commit `ec4911ab732`, and the tested
+compiled frontend. Dependencies and migration files were unchanged. This was
+an incremental runtime build; the earlier full Dockerfile build was blocked
+by Docker Hub HTTP 403. No registry or Git push was performed.
+
+Before changing services, a restored copy was booted with the candidate.
+A final quiesced backup was then restored independently: all 230 table counts
+and row-content hashes and all five attachment hashes matched. Backups,
+original configuration, previous image archive and reports are private under
+`/opt/apps/openproject/rollout-fa-20261201-f6vcszpc`. The previous `.18` image
+and a restored recovery database remain available. Database and asset backups
+were also copied locally and their checksums verified.
+
+Only web/worker/cron images changed. The base Compose file, `.env`, database,
+cache and all ten unrelated containers retained their identities, images,
+start times and mounts. The project-owned proxy and hocuspocus were stopped
+for backup consistency and restarted with their existing images and IDs.
+No migrations or seeders ran, and no existing database or volume was deleted.
+Existing monetary numbers were preserved; only the global currency setting
+changed to rial. Before reopening traffic, all table contents matched the
+backup except this setting; other settings and all attachment files matched.
+
+The application is healthy with Persian default and no pending migrations.
+Public login checks passed in Persian/English at desktop/mobile widths,
+including font, logo, static assets and default avatar PNG verification.
+Existing production user credentials were not used for authenticated UI tests.
+See [executed deployment details](../../../Documentation/11-production-deployment.md)
+and [backup and image rollback commands](../../../Documentation/12-backup-and-rollback.md).
+The older `.18` build and historical operator procedure below are retained
+for reference; they do not describe the current deployed image.
+
+## Earlier full build
+
+The earlier versioned candidate was
 `ghcr.io/amirvaziry7/openproject:18.0.0-fa.18-ef70aff4adc` for Linux/amd64.
 It contains transparent institutional logo assets on localization commit
 `ef70aff4adc`. The source
