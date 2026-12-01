@@ -1,9 +1,42 @@
 # Persian image build, staging and production rollout
 
+## Current release: quick-add type captions `.21` (2026-12-01)
+
+Image: `ghcr.io/amirvaziry7/openproject:18.0.0-fa.21-quick-add-locales`
+
+Image ID: `sha256:e194906830b099d76f6d8c38f9b6ccb3ae41a554fa92f6cbb10035f1b63efd15`
+
+This Ruby-only layer on verified production `.20` localizes standard type
+captions in the quick-add menu using existing English/Persian seed translations.
+Custom names, stored type records, colors, permissions and creation URLs remain
+unchanged. Label/ARIA IDs use the type ID for unique Persian labels.
+
+Fresh backup and rollback artifacts are retained privately in
+`/opt/apps/openproject/rollout-fa-20261201-1rkgojuj`. The final dump was restored
+into a separate recovery database, and all 230 table hashes/counts plus five
+asset checksums matched. No table changes were found before reopening. DB/cache
+and ten unrelated containers retained their IDs, images, starts and mounts.
+No migrations or seeders ran. Maintenance was 11:08:26?11:11:02 UTC,
+14:38:26?14:41:02 Tehran. The previous `.20` image/configuration is preserved.
+
+Validation: 48 focused Rails examples passed, the final eight quick-add examples
+and Rubocop on three files passed, and four real local Chrome menu checks
+verified captions, links, IDs, colors and desktop/mobile placement. A restored
+production database probe tested six enabled types in both languages and
+unchanged stored type names/colors. Live public login/assets checks passed in
+both languages at desktop/mobile sizes. Production user passwords were not
+used or reset. Full application/frontend suites were not rerun.
+
+Cold database and asset backups were also downloaded locally and their SHA256
+checksums verified. No registry or Git push was performed. Build and rollback
+commands are in the linked Documentation runbooks; `.20` and `.19` below are
+historical releases.
+
+
 ## Current patch: Persian login and welcome (2026-12-01)
 
 Production is running `ghcr.io/amirvaziry7/openproject:18.0.0-fa.20-language-login`,
-ID `sha256:40f179838100e7593804a54dff5e86120aa7b3344ab8768ee221c6c2149c71b51`.
+ID `sha256:40f179838100e7593804a54dff5e86120aa7b3344ab8768e221c6c2149c71b51`.
 It layers three Ruby/ERB files on verified production `.19` without frontend
 changes, schema migrations, seed reruns or updates to user language columns.
 

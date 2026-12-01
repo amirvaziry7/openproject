@@ -90,9 +90,9 @@ module Redmine::MenuManager::TopMenu::QuickAddMenu
             label: item[:caption],
             content_arguments: {
               target: "_top",
-              aria: { labelledby: id_for_name(item[:caption]) }
+              aria: { labelledby: item[:label_id] }
             },
-            label_arguments: { id: id_for_name(item[:caption]),
+            label_arguments: { id: item[:label_id],
                                classes: item[:classes] },
             test_selector: "op-menu--item-action"
           )
@@ -105,7 +105,19 @@ module Redmine::MenuManager::TopMenu::QuickAddMenu
     return unless any_types?
 
     visible_types
-      .map { |type| work_package_create_link(type.id, type.name) }
+      .map { |type| work_package_create_link(type.id, quick_add_type_caption(type)) }
+  end
+
+  def quick_add_type_caption(type)
+    reference = %i[en fa].filter_map { |locale| quick_add_type_names(locale).key(type.name) }.first
+    reference ? quick_add_type_names(I18n.locale).fetch(reference, type.name) : type.name
+  end
+
+  def quick_add_type_names(locale)
+    @quick_add_type_names ||= {}
+    @quick_add_type_names[locale] ||= Source::SeedDataLoader.new(locale:, only: "types")
+                                                         .seed_data.lookup("types")
+                                                         .to_h { |type| [type.fetch("reference"), type.fetch("name")] }
   end
 
   def visible_types
@@ -125,10 +137,12 @@ module Redmine::MenuManager::TopMenu::QuickAddMenu
   def work_package_create_link(type_id, type_name)
     if in_project_context?
       { caption: type_name,
+        label_id: "quick-add-menu-item--type-#{type_id}",
         href: new_project_work_packages_path(project_id: @project.identifier, type: type_id),
         classes: "__hl_uppercase __hl_foreground __hl_type_#{type_id}" }
     else
       { caption: type_name,
+        label_id: "quick-add-menu-item--type-#{type_id}",
         href: new_work_package_path(type: type_id),
         classes: "__hl_uppercase __hl_foreground __hl_type_#{type_id}" }
     end

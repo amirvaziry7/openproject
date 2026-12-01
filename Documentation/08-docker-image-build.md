@@ -1,5 +1,36 @@
 # ۰۸ ـ ساخت و انتقال ایمیج Docker
 
+## Quick-add type localization `.21` (2026-12-01)
+
+Release: `ghcr.io/amirvaziry7/openproject:18.0.0-fa.21-quick-add-locales`
+Image ID: `sha256:e194906830b099d76f6d8c38f9b6ccb3ae41a554fa92f6cbb10035f1b63efd15`
+
+This patch layers only
+`lib/redmine/menu_manager/top_menu/quick_add_menu.rb` on the verified production
+`.20` image, whose ID is `sha256:40f179838100e7593804a54dff5e86120aa7b3344ab8768e221c6c2149c71b51`.
+Existing seed translations supply the captions; no frontend asset build,
+translation regeneration, migrations or seed execution is needed. The context
+and source/archive SHA256 manifest are retained privately on the server:
+
+```sh
+cd /opt/apps/openproject/rollout-fa-20261201-1rkgojuj
+docker build --pull=false --network=none \
+  -t ghcr.io/amirvaziry7/openproject:18.0.0-fa.21-quick-add-locales \
+  candidate-context
+```
+
+```dockerfile
+FROM ghcr.io/amirvaziry7/openproject:18.0.0-fa.20-language-login
+ADD --chown=app:app runtime-source.tar.gz /app/
+LABEL org.opencontainers.image.description="Localized standard work package types in quick add menu"
+```
+
+The runtime source checksum was verified inside the image. An isolated restored
+database probe checked six enabled type captions in both languages, unique
+accessible IDs, original creation routes and unchanged stored type names/colors.
+The image was built on the production engine without a registry push.
+
+
 ## Persian login/welcome patch image `.20` (2026-12-01)
 
 This patch changes three Ruby/ERB runtime files and reuses the already compiled
@@ -9,7 +40,7 @@ no registry push was performed:
 
 ```text
 ghcr.io/amirvaziry7/openproject:18.0.0-fa.20-language-login
-sha256:40f179838100e7593804a54dff5e86120aa7b3344ab8768ee221c6c2149c71b51
+sha256:40f179838100e7593804a54dff5e86120aa7b3344ab8768e221c6c2149c71b51
 ```
 
 The reproducible build context is retained in the private rollout directory as

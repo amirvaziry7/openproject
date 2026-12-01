@@ -9,6 +9,22 @@ and tested. See the [current build/deployment/rollback runbook](DEPLOYMENT.md)
 and [executed validation results](VALIDATION.md) for exact commands, image
 identity, test scope and outstanding production compatibility inputs.
 
+## Quick-add work package type captions (2026-12-01)
+
+The header quick-add menu renders standard seeded type names in the interface
+language. It recognizes English and Persian stock names by their seed reference;
+custom names remain unchanged. Task, Milestone, Summary task, Feature, Epic,
+User story and Bug use the existing seed translations. Type IDs, stored names,
+colors, permissions and creation destinations are preserved. Label IDs and link
+aria-labelledby values use stable type IDs to keep Persian labels unique.
+
+Validation: 48 focused Rails examples passed, including eight new quick-add
+examples. The final eight examples and Rubocop on all three changed Ruby/spec
+files passed again after test formatting. Four real Chrome checks passed for
+Persian/English at desktop/mobile sizes. A restored production database probe
+verified the six enabled types in both languages and unchanged stored names and
+colors. No frontend assets, migrations, seeds or model/API behavior were changed.
+
 ## Persian login and welcome correction (2026-12-01)
 
 The web interface now defaults to Persian even for legacy accounts whose stored
